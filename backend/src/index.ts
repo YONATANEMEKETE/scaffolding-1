@@ -1,9 +1,9 @@
-import express from 'express';
+import express, { Express } from 'express';
 import pg from 'pg';
 import { env } from './config.js';
 import { UserRepository } from './repository/user.repository.js';
 
-export const app = express();
+export const app: Express = express();
 app.use(express.json());
 
 export const pool = new pg.Pool({
