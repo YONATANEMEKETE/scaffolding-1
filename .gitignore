@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.test
+.DS_Store
+
+# pnpm specific
+.pnpm-debug.log
