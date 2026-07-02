@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@scaffolding-1/shared": "*",
+    "@scaffolding-1/shared": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

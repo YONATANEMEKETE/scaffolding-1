@@ -1,5 +1,5 @@
 import React from 'react';
-import { User } from '@company/shared';
+import { User } from '@scaffolding-1/shared';
 
 export default function App() {
   const mockUser: User = {
