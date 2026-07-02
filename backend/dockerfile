@@ -1,0 +1,45 @@
+# Stage 1: Build & Compile TypeScript
+FROM node:22-alpine AS builder
+WORKDIR /usr/src/app
+
+# Install pnpm globally
+RUN npm install -g pnpm@11.5.2
+
+# Set pnpm home and store directory cache
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+
+# Copy workspace and lock files
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY shared/package.json ./shared/
+COPY backend/package.json ./backend/
+
+# Install ALL dependencies (including devDependencies for build)
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# Copy source code
+COPY shared/ ./shared/
+COPY backend/ ./backend/
+
+# Build TypeScript outputs
+RUN pnpm run build --filter=@company/backend
+
+# Use pnpm deploy to extract the compiled production build and resolve local symlinks
+RUN pnpm --filter=@company/backend --prod deploy /usr/src/pruned-app
+
+# ---
+# Stage 2: Minimal Production Runner
+FROM node:22-alpine AS runner
+WORKDIR /app
+
+# Run as non-root user for security (Alpine images have a pre-configured 'node' user)
+USER node
+
+# Copy the isolated production bundle from builder stage
+COPY --chown=node:node --from=builder /usr/src/pruned-app ./
+
+EXPOSE 3000
+ENV NODE_ENV=production
+
+# The start script inside backend's package.json will run "node dist/index.js"
+CMD ["node", "dist/index.js"]
